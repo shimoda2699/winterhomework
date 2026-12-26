@@ -99,7 +99,8 @@
     <div class="btns top">
       <button type="button" id="paste">貼り付け</button>
       <button type="button" id="copyCode">コードをコピー</button>
-      <button type="button" id="sample">動作確認用の見本（数当て）</button>
+      <button type="button" id="sample">見本：文字のゲーム（数当て）</button>
+      <button type="button" id="sample2">見本：画面のゲーム（すごろく）</button>
       <button type="button" id="clearCode">コードを消す</button>
     </div>
     <div class="editor"><div class="gutter" id="gutter" aria-hidden="true">1</div><textarea id="code" spellcheck="false" aria-label="Python のコード" wrap="off"></textarea></div>
@@ -110,6 +111,11 @@
       <button type="button" id="stop" disabled>■ 止める</button>
       <span class="status"><i class="dot" id="dot"></i><span id="stat">Python を準備しています…</span></span>
     </div>
+    <div class="scrmode" role="radiogroup" aria-label="ゲーム画面の表示場所">ゲーム画面（screen を使うコード）の表示：
+      <label><input type="radio" name="scrmode" value="tab" checked>別のタブ</label>
+      <label><input type="radio" name="scrmode" value="page">このページの中</label>
+    </div>
+    <div class="scrwrap" id="scrWrap" hidden><canvas id="scr" tabindex="0" aria-label="ゲーム画面"></canvas></div>
     <div class="term" id="term">
       <pre id="out" aria-live="polite"></pre>
       <form class="inrow" id="inrow" hidden>
@@ -130,7 +136,9 @@
       <summary>うまく動かないときは</summary>
       <ul class="steps">
         <li>エラーが出たら「エラーを AI に伝える文をコピー」を押して、同じチャットに送ろう。直したコードの全文をもらって、貼り直します。</li>
-        <li>pygame や tkinter など、画面付きのゲームのコードは動きません。「文字だけで遊ぶ形にして」と頼もう。</li>
+        <li>pygame・tkinter・turtle のコードは動きません。画面で遊ぶゲームなら「screen モジュールを使って書き直して」、文字のゲームなら「文字だけで遊ぶ形にして」と頼もう。</li>
+        <li>別のタブが開かないときは、「このページの中」を選んで実行しよう。</li>
+        <li>ゲーム画面がキーに反応しないときは、ゲーム画面を一度クリックしてからキーを押そう。</li>
         <li>終わらないときは「止める」を押そう。</li>
       </ul>
     </details>

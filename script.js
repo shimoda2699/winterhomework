@@ -86,6 +86,12 @@ function build(){
   if(ds.length){L.push('','【決めたこと】');ds.forEach(([k,it])=>L.push('- '+it.l+'：'+val(k)))}
   const o=othersFilled();if(o.length){L.push('','【その他の設定】');o.forEach(x=>L.push('- '+x.n.trim()+'：'+x.v.trim()))}
   if(st.desc.trim())L.push('','【このゲームについて】',st.desc.trim());
+  const gui=val('c_ui').startsWith('画面');
+  const tail=['- 盤面の大きさや数値など、あとで変えたくなる値は、プログラムの先頭に大文字の変数（定数）でまとめ、日本語のコメントを付けてください',
+  '- 乱数を使う場合は、先頭に TANE = None を置き、None 以外の数にすると毎回同じ結果になるようにしてください（動作を確かめるため）',
+  '- 処理ごとに関数に分け、日本語のコメントを付けてください',
+  '- 1つのファイルにまとめ、コードの全文を1つのコードブロックで書いてください。説明はコードのあとに短く書いてください'];
+  if(!gui){
   L.push('','【プログラムの条件（必ず守ってください）】',
   '- ブラウザの中で動く Python（Pyodide）で実行します。Python の標準ライブラリだけを使ってください（pygame・tkinter・curses・keyboard などは使えません）',
   '- 文字だけで遊ぶゲームにしてください。表示は print()、プレイヤーの入力は input() を使います',
@@ -94,11 +100,34 @@ function build(){
   '- 盤面やカードを表示するときは、列がずれないように、全角と半角の文字を混ぜずに表示してください',
   '- 最初に、ゲームの名前と遊び方を表示してください',
   '- プレイヤーがまちがった入力をしても止まらないように、もう一度入力させてください',
-  '- ゲームは必ず終わるようにしてください。終わったら結果を表示し、「もう一度遊ぶか」を聞いてください',
-  '- 盤面の大きさや数値など、あとで変えたくなる値は、プログラムの先頭に大文字の変数（定数）でまとめ、日本語のコメントを付けてください',
-  '- 乱数を使う場合は、先頭に TANE = None を置き、None 以外の数にすると毎回同じ結果になるようにしてください（動作を確かめるため）',
-  '- 処理ごとに関数に分け、日本語のコメントを付けてください',
-  '- 1つのファイルにまとめ、コードの全文を1つのコードブロックで書いてください。説明はコードのあとに短く書いてください');
+  '- ゲームは必ず終わるようにしてください。終わったら結果を表示し、「もう一度遊ぶか」を聞いてください',...tail);
+  }else{
+  L.push('','【プログラムの条件（必ず守ってください）】',
+  '- ブラウザの中で動く Python（Pyodide）で実行します。Python の標準ライブラリと、下の screen モジュールだけを使ってください（pygame・tkinter・turtle・curses は使えません）',
+  '- ゲームは、下の screen モジュールでかくゲーム画面で遊ぶ形にしてください。操作はクリックかキーで行い、input() は使わないでください',
+  '- 最初に、ゲームの名前と遊び方をゲーム画面に表示してください（print() で補足を出してもかまいません）',
+  '- 決められた場所以外をクリックしたり、関係ないキーを押したりしても止まらないようにしてください',
+  '- ゲームは必ず終わるようにしてください。終わったら結果を表示し、画面上の「もう一度」「おわる」ボタンで選べるようにしてください',...tail);
+  L.push('','【ゲーム画面の作り方（必ずこの方法で）】',
+  '- 画面は、この環境に用意されている screen モジュールでかきます。import screen と書いて使ってください（from screen import * は使わないでください）',
+  '- 使える命令は次のとおりです。座標は左上が (0, 0) で、右へ行くほど x、下へ行くほど y が大きくなります',
+  '  screen.open(幅, 高さ, 背景の色, タイトル) … ゲーム画面を開く（幅は1000まで、高さは700まで）',
+  '  screen.clear(色) … 画面全体をぬりつぶす',
+  '  screen.rect(x, y, 幅, 高さ, 色, fill=True, width=2) … 左上が (x, y) の四角（fill=False で枠だけ）',
+  '  screen.circle(x, y, 半径, 色, fill=True, width=2) … 中心が (x, y) の円',
+  '  screen.line(x1, y1, x2, y2, 色, width=2) … 線',
+  '  screen.text(x, y, 文字, 大きさ, 色, center=False) … 文字や絵文字（center=False なら (x, y) が左上、True なら中心）',
+  '  screen.update() … かいたものを画面に表示する（これを呼ぶまで表示されません）',
+  '  screen.wait_click() … クリックされるまで待ち、クリックされた位置 (x, y) を返す',
+  '  screen.wait_key() … キーが押されるまで待ち、キーの名前を返す（"ArrowUp" "ArrowDown" "ArrowLeft" "ArrowRight" "Enter" "space" "a" など）',
+  '  screen.key_down(キーの名前) … そのキーが今押されていれば True を返す',
+  '  screen.sleep(秒) … 表示を更新してから、その秒数だけ待つ',
+  '- 色は "red" や "#ff8800" のように文字列で指定してください',
+  '- 画像ファイルは使えません。図形と絵文字（🎲 🐙 💣 🚩 など）で表してください',
+  '- ボタンは四角と文字でかき、wait_click() が返した位置がその四角の中かどうかで、押されたかを判定してください',
+  '- 画面を変えるときは、clear() してから全部かき直し、最後に update() を呼んでください',
+  '- 時間で動き続けるゲームにする場合は、くり返しの中で必ず screen.sleep(0.05) 以上を入れてください');
+  }
   return L.join('\n');
 }
 let edited=false;
@@ -133,7 +162,7 @@ function print(s,cls){const sp=document.createElement('span');if(cls)sp.classNam
   if(out.childNodes.length>4000)for(let i=0;i<1000;i++)out.removeChild(out.firstChild);out.scrollTop=out.scrollHeight}
 function setStat(c,t){$('dot').className='dot '+c;$('stat').textContent=t}
 const live=typeof SharedArrayBuffer!=='undefined'&&self.crossOriginIsolated;
-const sab=live?new SharedArrayBuffer(16+16384):null;const i32=sab?new Int32Array(sab,0,4):null;const u8=sab?new Uint8Array(sab,16):null;
+const sab=live?new SharedArrayBuffer(16+16384+1024):null;const i32=sab?new Int32Array(sab,0,4):null;const u8=sab?new Uint8Array(sab,16,16384):null;const kb=sab?new Uint8Array(sab,16+16384,1024):null;
 $('fallback').hidden=live;
 let worker=null,ready=false,busy=false,lastErr='',longT;
 function startWorker(){
@@ -144,21 +173,70 @@ function startWorker(){
     else if(d.t==='out')print(d.s);
     else if(d.t==='err')print(d.s,'e');
     else if(d.t==='echo')print(d.s+'\n','u');
+    else if(d.t==='draw')draw(d.s);
+    else if(d.t==='wait'){if(!scr)usePage();waitKind=d.kind;const m=d.kind==='click'?'ゲーム画面をクリックしてください':'ゲーム画面でキーを押してください';scrMsg(m);setStat('busy',m);clearTimeout(longT)}
     else if(d.t==='input'){$('inrow').hidden=false;$('inbox').value='';$('inbox').focus();setStat('busy','入力を待っています');clearTimeout(longT)}
     else if(d.t==='error'){lastErr=cleanErr(d.s);print(lastErr+'\n','e');showTip(d.s);$('errBtns').hidden=false}
-    else if(d.t==='done'){busy=false;$('inrow').hidden=true;$('run').disabled=false;$('stop').disabled=true;clearTimeout(longT);
+    else if(d.t==='done'){busy=false;waitKind=null;scrMsg('ゲームが終わりました');$('inrow').hidden=true;$('run').disabled=false;$('stop').disabled=true;clearTimeout(longT);
       st.runs++;if(!d.err)st.okRuns++;save();
       print('\n'+(d.err?'■ エラーで止まりました':'■ プログラムが終わりました')+'\n','s');setStat('ok',d.err?'エラーで止まりました':'実行が終わりました')}
     else if(d.t==='fatal'){setStat('','Python を読み込めませんでした。ネットワークを確かめて、ページを読み込み直してください');print(d.s,'e')}
   };
   worker.postMessage({t:'init',sab});
 }
-$('inrow').addEventListener('submit',e=>{e.preventDefault();if(!busy)return;
-  let s=$('inbox').value;let b=new TextEncoder().encode(s);if(b.length>16000){b=b.slice(0,16000);s=new TextDecoder().decode(b)}
-  print(s+'\n','u');u8.set(b);Atomics.store(i32,1,b.length);Atomics.store(i32,0,1);Atomics.notify(i32,0);
-  $('inrow').hidden=true;setStat('busy','実行中…')});
+function answer(s){let b=new TextEncoder().encode(s);if(b.length>16000)b=b.slice(0,16000);u8.set(b);Atomics.store(i32,1,b.length);Atomics.store(i32,0,1);Atomics.notify(i32,0);return new TextDecoder().decode(b)}
+$('inrow').addEventListener('submit',e=>{e.preventDefault();if(!busy||$('inrow').hidden)return;
+  print(answer($('inbox').value)+'\n','u');$('inrow').hidden=true;setStat('busy','実行中…')});
+
+/* ---------- ゲーム画面（screen モジュール） ---------- */
+let scr=null,waitKind=null;const keys=new Set();
+const FONT='"BIZ UDPGothic","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif';
+const usesScreen=c=>/^\s*(import\s+screen\b|from\s+screen\s+import)/m.test(c);
+function scrMsg(t){if(scr&&scr.msg)scr.msg.textContent=t}
+function writeKeys(){if(!kb)return;const b=new TextEncoder().encode([...keys].join('\t')).slice(0,1000);kb.set(b);Atomics.store(i32,3,b.length)}
+const keyName=e=>e.key===' '?'space':e.key;
+function bindScr(cv,win,keyTarget){
+  if(cv._bound)return;cv._bound=true;
+  cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;cv.focus();
+    if(waitKind==='click'){waitKind=null;answer(Math.round(x)+','+Math.round(y));scrMsg('');setStat('busy','実行中…')}});
+  keyTarget.addEventListener('keydown',e=>{const k=keyName(e);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','space'].includes(k))e.preventDefault();
+    if(!e.repeat){keys.add(k);writeKeys()}
+    if(waitKind==='key'){waitKind=null;answer(k);scrMsg('');setStat('busy','実行中…')}});
+  keyTarget.addEventListener('keyup',e=>{keys.delete(keyName(e));writeKeys()});
+  win.addEventListener('blur',()=>{keys.clear();writeKeys()});
+}
+function usePage(){$('scrWrap').hidden=false;const cv=$('scr');scr={cv,ctx:cv.getContext('2d'),doc:document,msg:null};bindScr(cv,window,cv);return scr}
+function useTab(){
+  let w=null;try{w=window.open('','game_screen_tab','width=940,height=660')}catch(e){}
+  if(!w)return null;
+  try{if(!w.document.getElementById('cv')){w.document.open();w.document.write('<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>ゲーム画面</title><style>html,body{margin:0;height:100%;background:#1e2430}body{display:flex;align-items:center;justify-content:center}canvas{max-width:100vw;max-height:calc(100vh - 34px);background:#fff;outline:none}#msg{position:fixed;left:0;right:0;bottom:0;height:34px;line-height:34px;color:#fff;font:15px sans-serif;text-align:center;background:#0f1720}</style></head><body><canvas id="cv" tabindex="0" width="800" height="500"></canvas><div id="msg"></div></body></html>');w.document.close()}
+    const cv=w.document.getElementById('cv');scr={cv,ctx:cv.getContext('2d'),doc:w.document,msg:w.document.getElementById('msg'),win:w};bindScr(cv,w,w);w.focus();return scr}catch(e){return null}
+}
+function prepScreen(code){
+  scr=null;waitKind=null;keys.clear();writeKeys();
+  if(!usesScreen(code)){$('scrWrap').hidden=true;return}
+  const mode=(document.querySelector('input[name=scrmode]:checked')||{}).value;
+  if(mode==='tab'&&useTab()){$('scrWrap').hidden=true;return}
+  if(mode==='tab')toast('別のタブを開けなかったので、このページの中に表示します');
+  usePage();
+}
+function draw(json){
+  if(!scr)usePage();
+  let cmds;try{cmds=JSON.parse(json)}catch(e){return}
+  const {cv,ctx}=scr;
+  for(const c of cmds){const [k,...a]=c;
+    if(k==='open'){cv.width=Math.max(50,Math.min(a[0],1000));cv.height=Math.max(50,Math.min(a[1],700));ctx.fillStyle=a[2];ctx.fillRect(0,0,cv.width,cv.height);try{scr.doc.title=a[3]}catch(e){}if(scr.win)scr.cv.focus()}
+    else if(k==='clear'){ctx.fillStyle=a[0];ctx.fillRect(0,0,cv.width,cv.height)}
+    else if(k==='rect'){const [x,y,w,h,col,fill,lw]=a;if(fill){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}else{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.strokeRect(x,y,w,h)}}
+    else if(k==='circle'){const [x,y,r,col,fill,lw]=a;ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,Math.PI*2);if(fill){ctx.fillStyle=col;ctx.fill()}else{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke()}}
+    else if(k==='line'){const [x1,y1,x2,y2,col,lw]=a;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.stroke()}
+    else if(k==='text'){const [x,y,t,size,col,center]=a;ctx.font=`${size}px ${FONT}`;ctx.fillStyle=col;ctx.textAlign=center?'center':'left';ctx.textBaseline=center?'middle':'top';String(t).split('\n').forEach((ln,i)=>ctx.fillText(ln,x,y+i*size*1.25))}
+  }
+}
 function cleanErr(s){const ls=s.split('\n');const i=ls.findIndex(l=>l.includes('<プログラム>'));return (i>=0?['エラーが出ました（Traceback）：'].concat(ls.slice(i)):ls).join('\n').trim()}
-const HINTS=[[/ModuleNotFoundError|No module named/,'この画面では使えないモジュールです。pygame や tkinter などは使えません。「標準ライブラリだけで、文字で遊ぶ形に書き直して」と AI に頼もう。'],
+const HINTS=[[/ModuleNotFoundError|No module named/,'この画面では使えないモジュールです。pygame・tkinter・turtle は使えません。画面で遊ぶゲームなら「pygame ではなく screen モジュールを使って書き直して」、文字のゲームなら「標準ライブラリだけで、文字で遊ぶ形に書き直して」と AI に頼もう。'],
+ [/AttributeError: module 'screen'/,'screen モジュールにない命令を使っています。使える命令は open・clear・rect・circle・line・text・update・wait_click・wait_key・key_down・sleep だけです。「screen の命令一覧にある命令だけで書き直して」と AI に頼もう。'],
+ [/クリックやキーを待てません/,'この画面では、ゲーム画面のクリックやキーを受け取れません。GitHub Pages で公開したページで開こう。'],
  [/IndentationError/,'字下げ（インデント）がずれています。if や for や def の次の行は、同じ数のスペースで下げそろえよう。'],
  [/SyntaxError/,'書き方のまちがいがあります。コードの一部だけを貼っていないか、全角の文字（全角スペースなど）が混ざっていないか確かめよう。'],
  [/NameError/,'まだ作っていない変数や関数の名前を使っています。コードの全文を貼ったか、つづりがまちがっていないか確かめよう。'],
@@ -172,12 +250,13 @@ const HINTS=[[/ModuleNotFoundError|No module named/,'この画面では使えな
 function showTip(s){const h=HINTS.find(([r])=>r.test(s));const t=$('tip');if(h){t.hidden=false;t.textContent='ヒント：'+h[1]}else t.hidden=true}
 function run(){
   if(!ready||busy)return;const c=$('code').value;if(!c.trim()){toast('コードがありません');return}
+  prepScreen(c);
   busy=true;$('run').disabled=true;$('stop').disabled=false;$('tip').hidden=true;$('errBtns').hidden=true;out.textContent='';setStat('busy','実行中…');
-  clearTimeout(longT);longT=setTimeout(()=>{if(busy&&$('inrow').hidden)setStat('busy','実行中…時間がかかっています。終わらないときは「止める」を押そう')},8000);
+  clearTimeout(longT);longT=setTimeout(()=>{if(busy&&$('inrow').hidden&&!waitKind)setStat('busy','実行中…時間がかかっています。終わらないときは「止める」を押そう')},8000);
   worker.postMessage({t:'run',code:c,lines:$('stdin').value});
 }
 $('run').addEventListener('click',run);
-$('stop').addEventListener('click',()=>{if(!busy)return;worker.terminate();busy=false;$('inrow').hidden=true;$('stop').disabled=true;clearTimeout(longT);print('\n■ 実行を止めました\n','s');startWorker()});
+$('stop').addEventListener('click',()=>{if(!busy)return;worker.terminate();busy=false;waitKind=null;scrMsg('止めました');$('inrow').hidden=true;$('stop').disabled=true;clearTimeout(longT);print('\n■ 実行を止めました\n','s');startWorker()});
 $('copyErr').addEventListener('click',async()=>toast(await copyText('作ってもらったプログラムを実行したところ、次のエラーが出ました。原因を説明して、直したプログラムの全文を書いてください。\n\n'+lastErr)?'コピーしました。同じチャットに貼り付けて送ろう':'コピーできませんでした'));
 
 /* エディタ */
@@ -195,8 +274,10 @@ $('paste').addEventListener('click',async()=>{try{const t=await navigator.clipbo
 $('copyCode').addEventListener('click',async()=>toast(await copyText(code.value)?'コードをコピーしました':'コピーできませんでした'));
 const twice=(id,label,msg,fn)=>$(id).addEventListener('click',()=>{const b=$(id);if(b.dataset.c){delete b.dataset.c;b.textContent=label;fn()}else{b.dataset.c=1;b.textContent=msg;setTimeout(()=>{delete b.dataset.c;b.textContent=label},3000)}});
 twice('clearCode','コードを消す','もう一度押すと消えます',()=>{code.value='';lines()});
-$('sample').addEventListener('click',()=>{if(code.value.trim()&&!$('sample').dataset.c){$('sample').dataset.c=1;$('sample').textContent='もう一度押すと、今のコードと入れ替えます';setTimeout(()=>{delete $('sample').dataset.c;$('sample').textContent='動作確認用の見本（数当て）'},3000);return}
-  delete $('sample').dataset.c;$('sample').textContent='動作確認用の見本（数当て）';code.value=SAMPLE;lines();toast('見本を入れました。「実行」で遊んでみよう')});
+$('sample').addEventListener('click',()=>{if(code.value.trim()&&!$('sample').dataset.c){$('sample').dataset.c=1;$('sample').textContent='もう一度押すと、今のコードと入れ替えます';setTimeout(()=>{delete $('sample').dataset.c;$('sample').textContent='見本：文字のゲーム（数当て）'},3000);return}
+  delete $('sample').dataset.c;$('sample').textContent='見本：文字のゲーム（数当て）';code.value=SAMPLE;lines();toast('見本を入れました。「実行」で遊んでみよう')});
+$('sample2').addEventListener('click',()=>{const b=$('sample2');if(code.value.trim()&&!b.dataset.c){b.dataset.c=1;b.textContent='もう一度押すと、今のコードと入れ替えます';setTimeout(()=>{delete b.dataset.c;b.textContent='見本：画面のゲーム（すごろく）'},3000);return}
+  delete b.dataset.c;b.textContent='見本：画面のゲーム（すごろく）';code.value=SAMPLE2;lines();toast('見本を入れました。「実行」でゲーム画面が開きます')});
 const SAMPLE=`# 数当てゲーム（動作確認用の見本）
 import random
 
@@ -236,6 +317,79 @@ while True:
     if input("もう一度遊びますか？（y / n）> ").strip().lower() != "y":
         print("おしまい")
         break
+`;
+
+const SAMPLE2=`# すごろく（画面のゲームの見本）
+import random
+import screen
+
+MASU = 20          # マスの数（スタートとゴールをふくむ）
+HABA = 800         # ゲーム画面の横の大きさ
+TAKASA = 520       # ゲーム画面の縦の大きさ
+TANE = None        # None 以外の数にすると、毎回同じ目が出る
+BOTAN = (640, 440, 140, 60)   # 「ふる」ボタンの位置と大きさ
+
+
+def masu_no_ichi(i):
+    """i 番目のマスの左上の座標（5マスずつ、へびのように折り返す）"""
+    gyo = i // 5
+    retsu = i % 5 if gyo % 2 == 0 else 4 - i % 5
+    return 90 + retsu * 130, 40 + gyo * 95
+
+
+def botan_no_naka(x, y, b):
+    """(x, y) がボタン b の中なら True"""
+    bx, by, bw, bh = b
+    return bx <= x <= bx + bw and by <= y <= by + bh
+
+
+def kaku(ichi, messeji, me, botan_moji):
+    """画面をかき直す"""
+    screen.clear("#fdf6e3")
+    for i in range(MASU):
+        x, y = masu_no_ichi(i)
+        iro = "#ffe0b2" if i in (0, MASU - 1) else "#ffffff"
+        screen.rect(x, y, 110, 75, iro)
+        screen.rect(x, y, 110, 75, "#8d6e63", fill=False)
+        namae = "スタート" if i == 0 else ("ゴール" if i == MASU - 1 else str(i))
+        screen.text(x + 6, y + 4, namae, 16, "#6d4c41")
+    x, y = masu_no_ichi(ichi)
+    screen.text(x + 55, y + 45, "🐙", 40, center=True)
+    bx, by, bw, bh = BOTAN
+    screen.rect(bx, by, bw, bh, "#1f3a5f")
+    screen.text(bx + bw / 2, by + bh / 2, botan_moji, 24, "white", center=True)
+    screen.text(30, 450, messeji, 24, "#222222")
+    if me > 0:
+        screen.text(520, 470, "🎲" + str(me), 40, "#d9691a", center=True)
+    screen.update()
+
+
+def asobu():
+    """1回分のゲーム"""
+    ichi = 0
+    kai = 0
+    kaku(ichi, "「ふる」を押して、ゴールをめざそう", 0, "🎲 ふる")
+    while ichi < MASU - 1:
+        x, y = screen.wait_click()
+        if not botan_no_naka(x, y, BOTAN):
+            continue                      # ボタンの外をクリックしたら、何もしない
+        me = random.randint(1, 6)
+        kai = kai + 1
+        ichi = min(ichi + me, MASU - 1)
+        kaku(ichi, str(kai) + "回目", me, "🎲 ふる")
+    kaku(ichi, "ゴール！ " + str(kai) + "回でついたよ", 0, "もう一度")
+    x, y = screen.wait_click()
+    return botan_no_naka(x, y, BOTAN)
+
+
+random.seed(TANE)
+screen.open(HABA, TAKASA, "#fdf6e3", "すごろく")
+while asobu():
+    pass
+screen.clear("#fdf6e3")
+screen.text(HABA / 2, TAKASA / 2, "おしまい", 40, "#222222", center=True)
+screen.update()
+print("ゲームを終わりました")
 `;
 
 /* ---------- ③ 提出 ---------- */
