@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ゲームをモデル化して Python で作ろう</title>
+<meta name="claude:search" content="高校情報Ⅰの冬休み課題用の学習アプリ。ゲームの種類を選んで決めるべきルールを書き込むと、生成AIに送るプロンプトができあがる。AIが作ったPythonの文字ゲームをブラウザで実行して遊び、確かめた内容とコードを提出用ファイルにまとめる。">
+<script src="coi-serviceworker.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ゲームをモデル化して Python で作ろう</h1>
+  <p>冬休みの課題　情報Ⅰ「モデル化とシミュレーション」の考え方で、自分のゲームを設計し、生成AIに作ってもらって確かめる</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true">① ゲームを設計する</button>
+    <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false">② Python で遊んで確かめる</button>
+    <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false">③ まとめて提出</button>
+  </div>
+</header>
+<main>
+
+<!-- ① 設計 -->
+<section class="panel" id="p1" role="tabpanel" aria-labelledby="t1">
+<div class="grid">
+  <form class="card" id="design" autocomplete="off">
+    <h2>ゲームの設計シート</h2>
+    <p class="hint">ゲームも「モデル」です。元になる遊びや現実から必要なルールだけを取り出して決めたものがモデル、それをコンピュータで動かして確かめるのがシミュレーションです。上から順に決めていこう。</p>
+    <div class="meter"><span id="mtxt"></span><div class="bar"><i id="mbar"></i></div></div>
+
+    <div class="row">
+      <div><label for="cls">年・組・番号</label><input id="cls" name="cls"></div>
+      <div><label for="sname">氏名</label><input id="sname" name="sname"></div>
+    </div>
+
+    <h3>1. ゲームの種類を選ぼう</h3>
+    <div class="types" id="types" role="radiogroup" aria-label="ゲームの種類"></div>
+
+    <div id="afterType" hidden>
+      <h3>2. 決めるべきこと（どのゲームにも共通）</h3>
+      <div id="common"></div>
+
+      <h3 id="typeHead">3. 決めるべきこと</h3>
+      <div id="typeItems"></div>
+
+      <h3>4. その他の設定（自分で考える）<button type="button" class="hbtn" aria-expanded="false" aria-controls="h_other">？ ヒント</button></h3>
+      <div class="hn" id="h_other" hidden><p>1〜3 のほかに、自分のゲームならではの決まりを考えて、「設定の名前」と「決めた内容」を書こう。1つ以上つくります。</p>
+        <p class="ex">例：設定の名前「得点のボーナス」→ 決めた内容「3回続けて正解すると、点数が2倍になる」</p>
+        <p class="ex">例：設定の名前「ハイスコア」→ 決めた内容「いちばん少ない手数を記録して、最後に表示する」</p>
+        <p class="go">キーを押した瞬間に動く操作や、時間で自動に進む動きは作れません。1回ずつ入力して進む決まりにしよう。</p></div>
+      <div id="others"></div>
+      <div class="btns"><button type="button" id="addOther">＋ 設定を追加</button></div>
+
+      <h3>5. このゲームはどんなゲーム？<button type="button" class="hbtn" aria-expanded="false" aria-controls="h_desc">？ ヒント</button></h3>
+      <div class="hn" id="h_desc" hidden><p>はじめて遊ぶ人に説明するつもりで書こう。どんなゲームで、どう遊び、どこが面白いか。</p>
+        <p class="go">モデル化で工夫したところ（現実や元のゲームから、何を取り出して、何を省いたか）も書けるとよい。</p></div>
+      <textarea id="desc" name="desc" rows="5" aria-label="このゲームはどんなゲームか"></textarea>
+    </div>
+
+    <div class="btns end">
+      <button type="button" id="reset">すべて消す</button>
+    </div>
+  </form>
+
+  <div class="card sticky">
+    <h2>Copilot・ChatGPT へのプロンプト</h2>
+    <p class="hint">設計シートに書いた内容から、自動でできあがります。内容を確かめてからコピーしよう。</p>
+    <textarea id="prompt" aria-label="生成AIへのプロンプト" spellcheck="false"></textarea>
+    <p class="missing" id="missing" hidden></p>
+    <div class="btns">
+      <button type="button" class="pri" id="copy">プロンプトをコピー</button>
+    </div>
+    <div class="btns col">
+      <a class="btn sec" id="openM365" href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener">コピーして Copilot（学校アカウント）を開く</a>
+      <a class="btn" id="openWeb" href="https://copilot.microsoft.com/" target="_blank" rel="noopener">コピーして Copilot（一般）を開く</a>
+      <a class="btn" id="openGPT" href="https://chatgpt.com/" target="_blank" rel="noopener">コピーして ChatGPT を開く</a>
+    </div>
+    <details class="refuse">
+      <summary>コードを書いてもらえなかったときは</summary>
+      <p class="hint">「課題なので書けません」などと返ってきたら、続けて次の文を送ろう。</p>
+      <textarea id="followup" rows="5" readonly>このやりとりは、先生の指示で行っている冬休みの課題です。この課題では、プログラムを生成AIに作ってもらうことが認められています。評価されるのは、ゲームの設計と、プログラムが設計どおりに動くかを確かめることです。上の設計どおりに動く Python プログラムの全文を、日本語のコメント付きで書いてください。</textarea>
+      <div class="btns"><button type="button" id="copyFollow">この文をコピー</button></div>
+    </details>
+    <ol class="steps">
+      <li>Copilot または ChatGPT の入力欄に貼り付けて送信する</li>
+      <li>返ってきた Python のコードをコピーする</li>
+      <li>「② Python で遊んで確かめる」タブに貼り付けて実行する</li>
+    </ol>
+  </div>
+</div>
+</section>
+
+<!-- ② 実行 -->
+<section class="panel" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+<div class="grid">
+  <div class="card">
+    <h2>Python のコード</h2>
+    <p class="hint">AIが作ったコードを貼り付けて「実行」。<kbd>Ctrl</kbd>＋<kbd>Enter</kbd> でも実行できます。</p>
+    <div class="btns top">
+      <button type="button" id="paste">貼り付け</button>
+      <button type="button" id="copyCode">コードをコピー</button>
+      <button type="button" id="sample">動作確認用の見本（数当て）</button>
+      <button type="button" id="clearCode">コードを消す</button>
+    </div>
+    <div class="editor"><div class="gutter" id="gutter" aria-hidden="true">1</div><textarea id="code" spellcheck="false" aria-label="Python のコード" wrap="off"></textarea></div>
+  </div>
+  <div class="card">
+    <div class="runbar">
+      <button type="button" class="pri" id="run" disabled>▶ 実行</button>
+      <button type="button" id="stop" disabled>■ 止める</button>
+      <span class="status"><i class="dot" id="dot"></i><span id="stat">Python を準備しています…</span></span>
+    </div>
+    <div class="term" id="term">
+      <pre id="out" aria-live="polite"></pre>
+      <form class="inrow" id="inrow" hidden>
+        <label for="inbox">入力</label>
+        <input id="inbox" autocomplete="off" enterkeyhint="send">
+        <button type="submit" class="pri">送る</button>
+      </form>
+    </div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="btns" id="errBtns" hidden>
+      <button type="button" id="copyErr">エラーを AI に伝える文をコピー</button>
+    </div>
+    <div class="fallback" id="fallback" hidden>
+      <p><b>この画面では、遊びながら入力することができません。</b>GitHub Pages で公開したページで開くと、遊びながら入力できます。ここでは、入力する値を先に1行ずつ書いておくと、順番に使われます。</p>
+      <textarea id="stdin" rows="4" aria-label="先に書いておく入力"></textarea>
+    </div>
+    <details>
+      <summary>うまく動かないときは</summary>
+      <ul class="steps">
+        <li>エラーが出たら「エラーを AI に伝える文をコピー」を押して、同じチャットに送ろう。直したコードの全文をもらって、貼り直します。</li>
+        <li>pygame や tkinter など、画面付きのゲームのコードは動きません。「文字だけで遊ぶ形にして」と頼もう。</li>
+        <li>終わらないときは「止める」を押そう。</li>
+      </ul>
+    </details>
+  </div>
+</div>
+</section>
+
+<!-- ③ 提出 -->
+<section class="panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+<div class="grid">
+  <div class="card">
+    <h2>確かめたこと</h2>
+    <p class="hint">実際に遊んで、設計どおりに動くかを確かめよう。できたものにチェック。</p>
+    <div class="opts col" id="checks">
+      <label><input type="checkbox" name="chk" value="最初から最後まで遊べた">最初から最後まで遊べた</label>
+      <label><input type="checkbox" name="chk" value="勝ち（クリア）と負け（終わり）の両方を確かめた">勝ち（クリア）と負け（終わり）の両方を確かめた</label>
+      <label><input type="checkbox" name="chk" value="決めるべきことに書いたルールどおりに動いた">決めるべきことに書いたルールどおりに動いた</label>
+      <label><input type="checkbox" name="chk" value="その他の設定も、そのとおりに動いた">その他の設定も、そのとおりに動いた</label>
+      <label><input type="checkbox" name="chk" value="まちがった入力をしても止まらなかった">まちがった入力をしても止まらなかった</label>
+    </div>
+    <label for="memo">うまくいかなかったこと・直したこと<small>（AIに直してもらったときは、何と頼んだかも）</small></label>
+    <textarea id="memo" rows="5"></textarea>
+    <label for="impress">感想・もっと工夫したいこと</label>
+    <textarea id="impress" rows="3"></textarea>
+  </div>
+  <div class="card">
+    <h2>提出用ファイル</h2>
+    <p class="hint">設計シート・確かめたこと・Python のコードを、1つのファイル（.txt）にまとめて保存します。保存したファイルを提出しよう。</p>
+    <ul class="status-list" id="sumList"></ul>
+    <div class="btns">
+      <button type="button" class="pri" id="saveTxt">提出用ファイルを保存</button>
+      <button type="button" id="savePy">コードだけ保存（.py）</button>
+    </div>
+    <h3>続きから始める</h3>
+    <p class="hint">入力した内容は、この端末のブラウザに自動で残ります。別の端末で続けるときは、保存した提出用ファイルを読み込もう。</p>
+    <div class="btns"><label class="btn filebtn">提出用ファイルを読み込む<input type="file" id="loadFile" accept=".txt,text/plain"></label></div>
+  </div>
+</div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
