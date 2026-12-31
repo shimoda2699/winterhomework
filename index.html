@@ -15,7 +15,8 @@
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true">① ゲームを設計する</button>
     <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false">② Python で遊んで確かめる</button>
-    <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false">③ まとめて提出</button>
+    <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false">③ コードの構造を調べる</button>
+    <button class="tab" role="tab" id="t4" aria-controls="p4" aria-selected="false">④ まとめて提出</button>
   </div>
 </header>
 <main>
@@ -111,7 +112,7 @@
       <button type="button" id="stop" disabled>■ 止める</button>
       <span class="status"><i class="dot" id="dot"></i><span id="stat">Python を準備しています…</span></span>
     </div>
-    <div class="scrmode" role="radiogroup" aria-label="ゲーム画面の表示場所">ゲーム画面（screen を使うコード）の表示：
+    <div class="scrmode" role="radiogroup" aria-label="ゲーム画面の表示場所">ゲーム画面（turtle を使うコード）の表示：
       <label><input type="radio" name="scrmode" value="tab" checked>別のタブ</label>
       <label><input type="radio" name="scrmode" value="page">このページの中</label>
     </div>
@@ -132,11 +133,12 @@
       <p><b>この画面では、遊びながら入力することができません。</b>GitHub Pages で公開したページで開くと、遊びながら入力できます。ここでは、入力する値を先に1行ずつ書いておくと、順番に使われます。</p>
       <textarea id="stdin" rows="4" aria-label="先に書いておく入力"></textarea>
     </div>
+    <div id="gal2"></div>
     <details>
       <summary>うまく動かないときは</summary>
       <ul class="steps">
         <li>エラーが出たら「エラーを AI に伝える文をコピー」を押して、同じチャットに送ろう。直したコードの全文をもらって、貼り直します。</li>
-        <li>pygame・tkinter・turtle のコードは動きません。画面で遊ぶゲームなら「screen モジュールを使って書き直して」、文字のゲームなら「文字だけで遊ぶ形にして」と頼もう。</li>
+        <li>pygame や tkinter のコードは動きません。画面で遊ぶゲームなら「turtle を使って書き直して」、文字のゲームなら「文字だけで遊ぶ形にして」と頼もう。</li>
         <li>別のタブが開かないときは、「このページの中」を選んで実行しよう。</li>
         <li>ゲーム画面がキーに反応しないときは、ゲーム画面を一度クリックしてからキーを押そう。</li>
         <li>終わらないときは「止める」を押そう。</li>
@@ -146,8 +148,29 @@
 </div>
 </section>
 
-<!-- ③ 提出 -->
+<!-- ③ 構造 -->
 <section class="panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+<div class="grid">
+  <div class="card sticky">
+    <h2>Python のコード</h2>
+    <p class="hint">② に貼ったコードが表示されます。右の「行」の欄を選んでから行番号をクリックすると、その行番号が入ります（もう一度クリックすると「12〜20」のような範囲になります）。</p>
+    <div class="viewer" id="viewer" aria-label="コード（行番号つき）"></div>
+  </div>
+  <div class="card">
+    <h2>コードの構造を調べよう</h2>
+    <p class="hint">AIが作ったコードを読んで、どの部分が何をしているかを調べます。見つけたものを、行番号といっしょに書こう。そのコードに無いものは「このコードには無い」にチェック。</p>
+    <div class="meter"><span id="atxt"></span><div class="bar"><i id="abar"></i></div></div>
+    <div id="ana"></div>
+    <h3>気づいたこと・わかったこと</h3>
+    <textarea id="anote" rows="4" aria-label="気づいたこと・わかったこと"></textarea>
+    <div class="btns"><button type="button" id="aCheck">見つけた数を確かめる（ヒント）</button></div>
+    <div class="tip" id="aResult" hidden></div>
+  </div>
+</div>
+</section>
+
+<!-- ④ 提出 -->
+<section class="panel" id="p4" role="tabpanel" aria-labelledby="t4" hidden>
 <div class="grid">
   <div class="card">
     <h2>確かめたこと</h2>
@@ -165,12 +188,16 @@
     <textarea id="impress" rows="3"></textarea>
   </div>
   <div class="card">
-    <h2>提出用ファイル</h2>
-    <p class="hint">設計シート・確かめたこと・Python のコードを、1つのファイル（.txt）にまとめて保存します。保存したファイルを提出しよう。</p>
+    <h2>Forms で提出</h2>
     <ul class="status-list" id="sumList"></ul>
+    <p class="hint">Forms の質問ごとに、下のボタンでコピーして貼り付けよう。Forms の1つの答えに入るのは4000字までです。</p>
+    <div class="fq" id="fq"></div>
+    <div class="btns"><a class="btn sec" id="openForms" href="#" target="_blank" rel="noopener" hidden>Forms を開く</a></div>
+    <h3>ファイルで提出する場合</h3>
+    <p class="hint">コードは「.py」、全部まとめたものは「.txt」で保存できます。Forms の「ファイルのアップロード」の質問に出そう。</p>
     <div class="btns">
-      <button type="button" class="pri" id="saveTxt">提出用ファイルを保存</button>
-      <button type="button" id="savePy">コードだけ保存（.py）</button>
+      <button type="button" class="pri" id="saveTxt">全部まとめて保存（.txt）</button>
+      <button type="button" id="savePy">コードを保存（.py）</button>
     </div>
     <h3>続きから始める</h3>
     <p class="hint">入力した内容は、この端末のブラウザに自動で残ります。別の端末で続けるときは、保存した提出用ファイルを読み込もう。</p>
@@ -180,6 +207,7 @@
 </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
+<script src="assets.js"></script>
 <script src="data.js"></script>
 <script src="script.js"></script>
 </body>
