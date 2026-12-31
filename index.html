@@ -6,7 +6,7 @@
 <title>ゲームをモデル化して Python で作ろう</title>
 <meta name="claude:search" content="高校情報Ⅰの冬休み課題用の学習アプリ。ゲームの種類を選んで決めるべきルールを書き込むと、生成AIに送るプロンプトができあがる。AIが作ったPythonの文字ゲームをブラウザで実行して遊び、確かめた内容とコードを提出用ファイルにまとめる。">
 <script src="coi-serviceworker.js"></script>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261231c">
 </head>
 <body>
 <header>
@@ -30,9 +30,9 @@
     <div class="meter"><span id="mtxt"></span><div class="bar"><i id="mbar"></i></div></div>
 
     <div class="row who">
-      <div><label for="sg">学年</label><select id="sg" name="sg"></select></div>
-      <div><label for="sc">組</label><select id="sc" name="sc"></select></div>
-      <div><label for="sn">出席番号</label><select id="sn" name="sn"></select></div>
+      <div><label for="sg">学年</label><select id="sg" name="sg"><option value="">－</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+      <div><label for="sc">組</label><select id="sc" name="sc"><option value="">－</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select></div>
+      <div><label for="sn">出席番号</label><select id="sn" name="sn"><option value="">－</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option></select></div>
       <div class="nm"><label for="sname">氏名</label><input id="sname" name="sname"></div>
     </div>
 
@@ -193,9 +193,9 @@
     <h2>提出のしかた</h2>
     <ul class="status-list" id="sumList"></ul>
     <ol class="steps2">
-      <li><b>テキスト化して保存する</b>
-        <p>設計シート・確かめたこと・コードの構造・Python のコードが、1つのテキストファイルにまとめて保存されます。</p>
-        <div class="btns"><button type="button" class="pri big" id="saveTxt">テキスト化して保存</button></div>
+      <li><b>提出用ファイル（Word）を保存する</b>
+        <p>設計シート・確かめたこと・コードの構造・Python のコードが、1つの Word ファイル（.docx）にまとめて保存されます。</p>
+        <div class="btns"><button type="button" class="pri big" id="saveTxt">提出用ファイルを保存</button></div>
         <p class="fname">保存されるファイル名：<code id="fname"></code></p></li>
       <li><b>Forms を開く</b>
         <div class="btns"><a class="btn sec big" id="openForms" href="#" target="_blank" rel="noopener">Forms を開く</a></div></li>
@@ -212,14 +212,14 @@
     </div>
     <h3>続きから始める</h3>
     <p class="hint">入力した内容は、この端末のブラウザに自動で残ります。別の端末で続けるときは、保存した提出用ファイルを読み込もう。</p>
-    <div class="btns"><label class="btn filebtn">提出用ファイルを読み込む<input type="file" id="loadFile" accept=".txt,text/plain"></label></div>
+    <div class="btns"><label class="btn filebtn">提出用ファイルを読み込む<input type="file" id="loadFile" accept=".docx,.txt"></label></div>
   </div>
 </div>
 </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
-<script src="assets.js"></script>
-<script src="data.js"></script>
-<script src="script.js"></script>
+<script src="assets.js?v=20261231c"></script>
+<script src="data.js?v=20261231c"></script>
+<script src="script.js?v=20261231c"></script>
 </body>
 </html>

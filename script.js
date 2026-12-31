@@ -216,7 +216,7 @@ $('fallback').hidden=live;
 let worker=null,ready=false,busy=false,lastErr='',longT;
 function startWorker(){
   ready=false;$('run').disabled=true;setStat('busy','Python を準備しています…（初回は少し時間がかかります）');
-  try{worker=new Worker(typeof WORKER_SRC!=='undefined'?URL.createObjectURL(new Blob([WORKER_SRC],{type:'text/javascript'})):'py-worker.js')}catch(e){setStat('','Python を起動できませんでした。Web サーバー（GitHub Pages など）で開いてください：'+e.message);return}
+  try{worker=new Worker(typeof WORKER_SRC!=='undefined'?URL.createObjectURL(new Blob([WORKER_SRC],{type:'text/javascript'})):'py-worker.js?v=20261231c')}catch(e){setStat('','Python を起動できませんでした。Web サーバー（GitHub Pages など）で開いてください：'+e.message);return}
   worker.onmessage=({data:d})=>{
     if(d.t==='ready'){ready=true;$('run').disabled=false;setStat('ok','準備OK（Python '+d.v.replace(/^0\./,'Pyodide 0.')+'）')}
     else if(d.t==='out')print(d.s);
@@ -572,16 +572,56 @@ function report(){
   L.push(designText(),'',checkText(),'',anaText(),'');
   L.push('■ Python のコード','----------------------------------------',st.code||'（なし）','----------------------------------------','');
   L.push('■ 生成AIへのプロンプト（参考）',$('prompt').value||'（なし）');
-  L.push('','',MARK,btoa(unescape(encodeURIComponent(JSON.stringify(st)))));
   return L.join('\r\n');
 }
-function download(name,text){const b=new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+/* ---------- Word（.docx）を作る ---------- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipBlob(files,type){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const f of files){const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length}
+  const size=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type})}
+const xe=t=>String(t).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function wp(text,o={}){const f=o.mono?'Consolas':'Yu Gothic',fe=o.mono?'BIZ UDGothic':'Yu Gothic';
+  return `<w:p><w:pPr><w:spacing w:before="${o.before||0}" w:after="${o.after||0}" w:line="${o.mono?240:288}" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:eastAsia="${fe}" w:cs="${f}"/>${o.b?'<w:b/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${o.sz||21}"/><w:szCs w:val="${o.sz||21}"/>${o.hide?'<w:vanish/>':''}</w:rPr><w:t xml:space="preserve">${xe(text)}</w:t></w:r></w:p>`}
+function makeDocx(text){
+  const lines=text.split(/\r?\n/);let code=false,body='';
+  lines.forEach((l,i)=>{
+    if(i===0){body+=wp(l,{b:true,sz:28,c:'1F3A5F',after:60});return}
+    if(/^-{20,}$/.test(l)){code=!code;body+=wp(l,{mono:true,sz:16,c:'8A94A6'});return}
+    if(code){body+=wp(l.replace(/\t/g,'    ')||' ',{mono:true,sz:17});return}
+    if(l.startsWith('■'))body+=wp(l,{b:true,sz:24,c:'1F3A5F',before:160,after:40});
+    else if(l.startsWith('【'))body+=wp(l,{b:true,sz:21,c:'1A7F7A',before:60});
+    else if(/^={20,}$/.test(l))body+=wp(l,{sz:16,c:'8A94A6'});
+    else body+=wp(l);
+  });
+  body+=wp('GAMEDATA:'+btoa(unescape(encodeURIComponent(JSON.stringify(st)))),{hide:true,sz:2});
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  return zipBlob([
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:'word/document.xml',data:doc}],'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+async function unzipText(buf,name){const v=new DataView(buf);let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)return null;
+  const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const dec=new TextDecoder();
+  for(let i=0;i<n;i++){const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+    if(dec.decode(new Uint8Array(buf,p+46,nl))===name){const d=new Uint8Array(buf,lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),cs);
+      if(m===0)return dec.decode(d);if(m===8)return await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();return null}
+    p+=46+nl+xl+cl}return null}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const safe=s=>(s||'').replace(/[\\/:*?"<>|\s]+/g,'');
-$('saveTxt').addEventListener('click',()=>{if(!(st.sg&&st.sc&&st.sn)){toast('① のいちばん上で、学年・組・出席番号を選んでから保存しよう');return}const m=missing();download(fileName(),report());toast(m.length||anaDone()<ANALYSIS.length?'保存しました（まだ書いていない項目があります）':'保存しました。Forms で提出しよう')});
-$('loadFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const i=t.indexOf(MARK);
-  if(i<0){toast('再開用データが見つかりません');return}
-  try{const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(i+MARK.length).trim()))));st=Object.assign(st,s);save();loadForm();summary();toast('読み込みました')}catch(err){toast('読み込めませんでした')}
-  e.target.value=''});
+$('saveTxt').addEventListener('click',()=>{if(!(st.sg&&st.sc&&st.sn)){toast('① のいちばん上で、学年・組・出席番号を選んでから保存しよう');return}const m=missing();download(fileName(),makeDocx(report()));toast(m.length||anaDone()<ANALYSIS.length?'保存しました（まだ書いていない項目があります）':'保存しました。Forms で提出しよう')});
+$('loadFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{let b64=null;
+    if(/\.docx$/i.test(f.name)){const x=await unzipText(await f.arrayBuffer(),'word/document.xml');const m=x&&x.match(/GAMEDATA:([A-Za-z0-9+/=]+)/);if(m)b64=m[1]}
+    else{const t=await f.text();const i=t.indexOf(MARK);if(i>=0)b64=t.slice(i+MARK.length).trim()}
+    if(!b64){toast('再開用のデータが見つかりません（このアプリで保存したファイルを選んでください）');return}
+    st=Object.assign(st,JSON.parse(decodeURIComponent(escape(atob(b64)))));save();loadForm();summary();toast('読み込みました')}
+  catch(err){console.error(err);toast('読み込めませんでした')}});
 
 /* ---------- ③ コードの構造 ---------- */
 function anaOf(k){const sec=ANALYSIS.find(a=>a.k===k);let a=st.ana[k];if(!a||!Array.isArray(a.rows)){a={none:false,rows:[]};st.ana[k]=a}
@@ -633,7 +673,7 @@ function showAnalysis(json){const r=JSON.parse(json);const box=$('aResult');box.
 function anaText(){const L=['■ ③ コードの構造'];
   ANALYSIS.forEach((sec,i)=>{const a=anaOf(sec.k);L.push('【'+(i+1)+'. '+sec.n+'】');
     if(a.none){L.push('このコードには無い');return}const rs=a.rows.filter(rowFilled);if(!rs.length){L.push('（未記入）');return}
-    rs.forEach(r=>L.push('・'+(r.ln.trim()?r.ln.trim()+'行：':'')+r.c.map(x=>(x||'').trim()).filter(Boolean).join(' ／ ')))});
+    rs.forEach(r=>L.push('・'+(r.ln.trim()?r.ln.trim()+'行　':'')+r.c.map((x,ci)=>(x||'').trim()?(sec.single?'':sec.cols[ci]+'：')+x.trim():'').filter(Boolean).join(' ／ ')))});
   L.push('【気づいたこと・わかったこと】',st.anote.trim()||'（未記入）');return L.join('\r\n')}
 function designText(){const t=typeOf(st.type);const L=['■ ① ゲームの設計','【ゲームの種類】',(t?t.n:'（未選択）'),'【決めるべきこと】'];
   items().forEach(([k,it])=>L.push('・'+it.l+'：'+(val(k)||'（未記入）')));
@@ -642,14 +682,12 @@ function designText(){const t=typeOf(st.type);const L=['■ ① ゲームの設�
 function checkText(){const L=['■ ② 動かして確かめたこと'];document.querySelectorAll('input[name=chk]').forEach(c=>L.push((c.checked?'[✓] ':'[　] ')+c.value));
   L.push('実行した回数：'+st.runs+'回（エラーなく最後まで終わった回数：'+st.okRuns+'回）','【うまくいかなかったこと・直したこと】',st.memo.trim()||'（未記入）','【感想・もっと工夫したいこと】',st.impress.trim()||'（未記入）');return L.join('\r\n')}
 const who=()=>st.sg&&st.sc&&st.sn?`${st.sg}年${st.sc}組${st.sn}番`:'（未選択）';
-const fileName=()=>st.sg&&st.sc&&st.sn?`game_${st.sg}-${st.sc}-${String(st.sn).padStart(2,'0')}.txt`:'game.txt';
+const fileName=()=>st.sg&&st.sc&&st.sn?`game_${st.sg}-${st.sc}-${String(st.sn).padStart(2,'0')}.docx`:'game.docx';
 function fnameShow(){const e=$('fname');if(e)e.textContent=fileName()}
 
 /* ---------- 起動 ---------- */
-const opt=(n)=>'<option value=""></option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
-$('sg').innerHTML=opt(3);$('sc').innerHTML=opt(7);$('sn').innerHTML=opt(45);
-$('gal2').innerHTML=galleryHTML(false);
-loadForm();
+try{$('gal2').innerHTML=galleryHTML(false)}catch(e){console.error(e)}
+try{loadForm()}catch(e){console.error(e);toast('前に入力した内容の一部を読み込めませんでした')}
 show(Number(store.get('game_tab'))||0);
 startWorker();
 }
