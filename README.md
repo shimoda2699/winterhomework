@@ -17,8 +17,8 @@ AI が作った Python のコードを貼り付けると、ブラウザの中で
 - `coi-serviceworker.js` … ゲームの途中で入力を受け取るために必要（消さないでください）
 
 ## Forms で提出させる場合
-- `data.js` のいちばん下の `FORMS_URL` に Forms の URL を書くと、「④ まとめて提出」に「Forms を開く」ボタンが出ます
-- ④ には、Forms の質問ごとにコピーできるボタン（設計・確かめたこと・コードの構造・コード）があります
+- 「④ まとめて提出」の「テキスト化して保存」で、設計・確かめたこと・コードの構造・コードが1つのファイル（game_学年-組-出席番号.txt）になります。これを Forms の「ファイルのアップロード」で提出します
+- 提出先の Forms の URL は `data.js` のいちばん下の `FORMS_URL` に書いてあります（変えるときはここを書きかえます）
 
 ## 画像と音
 - 画像：`screen.register_shape("tako.gif")` のあと `t.shape("tako.gif")`。背景は `screen.bgpic("bg_sora.gif")`

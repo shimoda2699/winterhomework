@@ -29,9 +29,11 @@
     <p class="hint">ゲームも「モデル」です。元になる遊びや現実から必要なルールだけを取り出して決めたものがモデル、それをコンピュータで動かして確かめるのがシミュレーションです。上から順に決めていこう。</p>
     <div class="meter"><span id="mtxt"></span><div class="bar"><i id="mbar"></i></div></div>
 
-    <div class="row">
-      <div><label for="cls">年・組・番号</label><input id="cls" name="cls"></div>
-      <div><label for="sname">氏名</label><input id="sname" name="sname"></div>
+    <div class="row who">
+      <div><label for="sg">学年</label><select id="sg" name="sg"></select></div>
+      <div><label for="sc">組</label><select id="sc" name="sc"></select></div>
+      <div><label for="sn">出席番号</label><select id="sn" name="sn"></select></div>
+      <div class="nm"><label for="sname">氏名</label><input id="sname" name="sname"></div>
     </div>
 
     <h3>1. ゲームの種類を選ぼう</h3>
@@ -188,16 +190,25 @@
     <textarea id="impress" rows="3"></textarea>
   </div>
   <div class="card">
-    <h2>Forms で提出</h2>
+    <h2>提出のしかた</h2>
     <ul class="status-list" id="sumList"></ul>
-    <p class="hint">Forms の質問ごとに、下のボタンでコピーして貼り付けよう。Forms の1つの答えに入るのは4000字までです。</p>
-    <div class="fq" id="fq"></div>
-    <div class="btns"><a class="btn sec" id="openForms" href="#" target="_blank" rel="noopener" hidden>Forms を開く</a></div>
-    <h3>ファイルで提出する場合</h3>
-    <p class="hint">コードは「.py」、全部まとめたものは「.txt」で保存できます。Forms の「ファイルのアップロード」の質問に出そう。</p>
-    <div class="btns">
-      <button type="button" class="pri" id="saveTxt">全部まとめて保存（.txt）</button>
-      <button type="button" id="savePy">コードを保存（.py）</button>
+    <ol class="steps2">
+      <li><b>テキスト化して保存する</b>
+        <p>設計シート・確かめたこと・コードの構造・Python のコードが、1つのテキストファイルにまとめて保存されます。</p>
+        <div class="btns"><button type="button" class="pri big" id="saveTxt">テキスト化して保存</button></div>
+        <p class="fname">保存されるファイル名：<code id="fname"></code></p></li>
+      <li><b>Forms を開く</b>
+        <div class="btns"><a class="btn sec big" id="openForms" href="#" target="_blank" rel="noopener">Forms を開く</a></div></li>
+      <li><b>Forms に入力して送信する</b>
+        <p>学年・組・出席番号を選び、氏名を書いて、「ファイルのアップロード」で 1. で保存したファイルを選び、「送信」を押します。出し直すときは、もう一度 1. から行います。</p></li>
+    </ol>
+    <h3>保存したファイルのある場所</h3>
+    <p class="hint">Forms でファイルを選ぶ画面でも、同じ場所を開きます。</p>
+    <div class="dev">
+      <div><b>Windows（Edge・Chrome）</b><p>エクスプローラー（タスクバーのフォルダの絵）を開き、左の「ダウンロード」を選ぶ。</p></div>
+      <div><b>Chromebook</b><p>「ファイル」アプリを開き、左の「マイファイル」→「ダウンロード」を選ぶ（「最近使用したファイル」にも出ます）。</p></div>
+      <div><b>iPad（Safari で保存したとき）</b><p>保存するときに「ダウンロードしますか？」と出たら「ダウンロード」を押す。「ファイル」アプリの「ブラウズ」→「iCloud Drive」→「ダウンロード」、または「このiPad内」→「ダウンロード」にあります。Forms では「最近使った項目」から選ぶと見つけやすいです。</p></div>
+      <div><b>iPad（Chrome で保存したとき）</b><p>「ファイル」アプリの「ブラウズ」→「このiPad内」→「Chrome」にあります。</p></div>
     </div>
     <h3>続きから始める</h3>
     <p class="hint">入力した内容は、この端末のブラウザに自動で残ります。別の端末で続けるときは、保存した提出用ファイルを読み込もう。</p>

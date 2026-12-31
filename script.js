@@ -7,7 +7,7 @@ const KEY='game_design_v1';
 const NUM='①②③④⑤⑥⑦⑧⑨⑩';
 
 /* ---------- 状態 ---------- */
-let st={type:'',ans:{},others:[{n:'',v:''}],desc:'',cls:'',sname:'',code:'',chk:[],memo:'',impress:'',runs:0,okRuns:0,ana:{},anote:''};
+let st={type:'',ans:{},others:[{n:'',v:''}],desc:'',cls:'',sg:'',sc:'',sn:'',sname:'',code:'',chk:[],memo:'',impress:'',runs:0,okRuns:0,ana:{},anote:''};
 try{const s=JSON.parse(store.get(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){}
 const save=()=>store.set(KEY,JSON.stringify(st));
 
@@ -101,7 +101,7 @@ function onForm(e){
   else if(el.dataset.detail)A(el.dataset.detail).d=el.value;
   else if(!el.name)return;
   else if(el.name==='gtype'){st.type=el.value;renderType()}
-  else if(['desc','cls','sname'].includes(el.name))st[el.name]=el.value;
+  else if(['desc','sg','sc','sn','sname'].includes(el.name)){st[el.name]=el.value;fnameShow()}
   else if(itemMap[el.name]&&(el.type==='radio'||el.type==='checkbox'))A(el.name).s=[...$('design').querySelectorAll(`input[name="${el.name}"]:checked`)].map(c=>c.value);
   else st.ans[el.name]=el.value;
   edited=false;update();
@@ -197,7 +197,7 @@ $('reset').addEventListener('click',()=>{const b=$('reset');if(!b.dataset.c){b.d
 
 function loadForm(){
   $('design').querySelectorAll('input[name=gtype]').forEach(r=>r.checked=r.value===st.type);
-  $('cls').value=st.cls||'';$('sname').value=st.sname||'';$('desc').value=st.desc||'';
+  $('sg').value=st.sg||'';$('sc').value=st.sc||'';$('sn').value=st.sn||'';$('sname').value=st.sname||'';$('desc').value=st.desc||'';
   $('common').querySelectorAll('input,textarea').forEach(el=>{(el.type==='radio'||el.type==='checkbox')?el.checked=false:el.value=''});
   fillAnswers($('common'));renderType();renderOthers();edited=false;update();
   $('code').value=st.code||'';lines();
@@ -554,39 +554,30 @@ $('checks').addEventListener('change',()=>{st.chk=[...document.querySelectorAll(
 $('memo').addEventListener('input',e=>{st.memo=e.target.value;save()});$('impress').addEventListener('input',e=>{st.impress=e.target.value;save()});
 function summary(){
   const m=missing();const rows=[
-    [!!(st.cls.trim()&&st.sname.trim()),'年・組・番号と氏名'],
+    [!!(st.sg&&st.sc&&st.sn&&st.sname.trim()),'学年・組・出席番号と氏名（① のいちばん上）'],
     [!m.length,m.length?'設計シート（まだ：'+m.join('、')+'）':'設計シート'],
     [!!st.code.trim(),'Python のコード'],
     [st.okRuns>0,st.okRuns>0?'エラーなく最後まで実行できた（'+st.okRuns+'回）':'エラーなく最後まで実行できた'],
     [st.chk.length>0,'確かめたこと（チェック '+st.chk.length+' / 5）'],
     [!!st.memo.trim(),'うまくいかなかったこと・直したこと'],
     [anaDone()===ANALYSIS.length,'コードの構造（'+anaDone()+' / '+ANALYSIS.length+'）']];
-  renderFQ();
+  fnameShow();const fu=(typeof FORMS_URL!=='undefined'&&FORMS_URL)||'';$('openForms').closest('li').hidden=!fu;if(fu)$('openForms').href=fu;
   $('sumList').innerHTML=rows.map(([ok,t])=>`<li class="${ok?'ok':''}">${esc(t)}</li>`).join('');
 }
 const MARK='==== 再開用データ（この行から下は消さないでください） ====';
 function report(){
-  const t=typeOf(st.type);const L=[];const d=new Date();
-  L.push('冬休みの課題　ゲームをモデル化して Python で作ろう','');
-  L.push('年・組・番号：'+st.cls,'氏名：'+st.sname,'保存した日時：'+d.toLocaleString('ja-JP'),'');
-  L.push('■ 1. ゲームの種類',t?t.n:'（未選択）','');
-  L.push('■ 2・3. 決めるべきこと');items().forEach(([k,it])=>L.push('・'+it.l+'：'+(val(k)||'（未記入）')));
-  L.push('','■ 4. その他の設定');const o=othersFilled();if(o.length)o.forEach(x=>L.push('・'+x.n.trim()+'：'+x.v.trim()));else L.push('（なし）');
-  L.push('','■ 5. このゲームはどんなゲーム？',st.desc.trim()||'（未記入）');
-  L.push('','■ 確かめたこと');document.querySelectorAll('input[name=chk]').forEach(c=>L.push((c.checked?'[✓] ':'[　] ')+c.value));
-  L.push('実行した回数：'+st.runs+'回（エラーなく最後まで終わった回数：'+st.okRuns+'回）');
-  L.push('','■ うまくいかなかったこと・直したこと',st.memo.trim()||'（未記入）');
-  L.push('','■ 感想・もっと工夫したいこと',st.impress.trim()||'（未記入）');
-  L.push('',anaText());
-  L.push('','■ Python のコード','----------------------------------------',st.code||'（なし）','----------------------------------------');
-  L.push('','■ 生成AIへのプロンプト',$('prompt').value||'（なし）');
+  const L=[],d=new Date(),bar='========================================';
+  L.push('情報Ⅰ 冬休みの課題「ゲームをモデル化して Python で作ろう」提出ファイル',bar);
+  L.push('学年：'+(st.sg||'（未選択）'),'組：'+(st.sc||'（未選択）'),'出席番号：'+(st.sn||'（未選択）'),'氏名：'+(st.sname.trim()||'（未記入）'),'保存した日時：'+d.toLocaleString('ja-JP'),bar,'');
+  L.push(designText(),'',checkText(),'',anaText(),'');
+  L.push('■ Python のコード','----------------------------------------',st.code||'（なし）','----------------------------------------','');
+  L.push('■ 生成AIへのプロンプト（参考）',$('prompt').value||'（なし）');
   L.push('','',MARK,btoa(unescape(encodeURIComponent(JSON.stringify(st)))));
   return L.join('\r\n');
 }
 function download(name,text){const b=new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 const safe=s=>(s||'').replace(/[\\/:*?"<>|\s]+/g,'');
-$('saveTxt').addEventListener('click',()=>{const m=missing();download(`ゲーム課題_${safe(st.cls)||'番号未記入'}_${safe(st.sname)||'氏名未記入'}.txt`,report());toast(m.length?'保存しました（まだ決めていない項目があります）':'保存しました')});
-$('savePy').addEventListener('click',()=>{if(!st.code.trim()){toast('コードがありません');return}download('game.py',st.code)});
+$('saveTxt').addEventListener('click',()=>{if(!(st.sg&&st.sc&&st.sn)){toast('① のいちばん上で、学年・組・出席番号を選んでから保存しよう');return}const m=missing();download(fileName(),report());toast(m.length||anaDone()<ANALYSIS.length?'保存しました（まだ書いていない項目があります）':'保存しました。Forms で提出しよう')});
 $('loadFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const i=t.indexOf(MARK);
   if(i<0){toast('再開用データが見つかりません');return}
   try{const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(i+MARK.length).trim()))));st=Object.assign(st,s);save();loadForm();summary();toast('読み込みました')}catch(err){toast('読み込めませんでした')}
@@ -606,7 +597,7 @@ function renderAna(){
       ${sec.cols.map((c,ci)=>`<label class="ac"><span>${esc(c)}</span>${sec.single?`<textarea rows="3" data-f="${ci}" aria-label="${esc(c)}">${esc(r.c[ci]||'')}</textarea>`:`<input data-f="${ci}" value="${esc(r.c[ci]||'')}" aria-label="${esc(sec.n)} ${ri+1}：${esc(c)}"${sec.design&&ci===0?' list="dlist"':''}>`}</label>`).join('')}
       ${sec.single?'':`<button type="button" class="adel" aria-label="${esc(sec.n)} ${ri+1} を消す">消す</button>`}</div>`).join('');
     return `<section class="asec${secDone(sec.k)?' done':''}" data-s="${sec.k}"><h3>${si+1}. ${esc(sec.n)}<button type="button" class="hbtn" aria-expanded="false" aria-controls="ah_${sec.k}">？ ヒント</button></h3>
-      <div class="hn" id="ah_${sec.k}" hidden><p>${esc(sec.h)}</p><p class="ex">例：${esc(sec.ex)}</p></div>
+      <div class="hn" id="ah_${sec.k}" hidden>${sec.h.split(/(?=書くこと：)/).map(x=>`<p>${esc(x).replace(/^(見つけ方：|書くこと：)/,'<b>$1</b>')}</p>`).join('')}<p class="ex"><b>例：</b>${esc(sec.ex)}</p></div>
       <div class="arows"${a.none?' hidden':''}>${rows}</div>
       <div class="btns abtns">${sec.single?'':`<button type="button" class="aadd"${a.none?' hidden':''}>＋ 追加</button>`}${sec.single||sec.design?'':`<label class="anone"><input type="checkbox" ${a.none?'checked':''}>このコードには無い</label>`}</div></section>`}).join('')+`<datalist id="dlist">${designLabels().map(l=>`<option value="${esc(l)}">`).join('')}</datalist>`;
   anaMeter();
@@ -637,25 +628,26 @@ $('aCheck').addEventListener('click',()=>{if(!st.code.trim()){toast('② にコ�
 function showAnalysis(json){const r=JSON.parse(json);const box=$('aResult');box.hidden=false;
   if(r.error){box.textContent='コードを読めませんでした：'+r.error;return}
   const mine=k=>{const a=anaOf(k);return a.none?0:a.rows.filter(rowFilled).length};
-  const L=[['初期設定（定数・変数）','const',r.const+r.var,`定数 ${r.const}・変数 ${r.var}`],['リスト・辞書','list',r.list,''],['関数','func',r.func,''],['繰り返し構造','loop',r.loop_for+r.loop_while,`for ${r.loop_for}・while ${r.loop_while}`],['分岐構造（if・elif）','branch',r.branch,''],['画面表示の命令','show',r.show,''],['入力・操作の命令','input',r.input,''],['乱数の命令','random',r.random,'']];
+  const L=[['初期設定（定数・変数）','const',r.const+r.var,`定数 ${r.const}・変数 ${r.var}`],['リスト・辞書','list',r.list,''],['関数','func',r.func,''],['繰り返し構造','loop',r.loop_for+r.loop_while,`for ${r.loop_for}・while ${r.loop_while}`],['分岐構造（if・elif）','branch',r.branch,''],['乱数の命令','random',r.random,'']];
   box.innerHTML='<p><b>コードの中にある数（目安）と、あなたが書いた数</b>　すべてを書く必要はありません。大事なところから調べよう。</p><table class="atab"><thead><tr><th>項目</th><th>コードの中</th><th>あなた</th></tr></thead><tbody>'+L.map(([n,k,c,d])=>`<tr><td>${n}</td><td>${c}${d?`<small>（${d}）</small>`:''}</td><td>${mine(k)}${c>0&&mine(k)===0&&!anaOf(k).none?' <span class="warn">←まだ</span>':''}${c===0&&mine(k)>0?' <span class="warn">←コードの中に見つかりません</span>':''}</td></tr>`).join('')+'</tbody></table>';}
-function anaText(){const L=['■ コードの構造'];
+function anaText(){const L=['■ ③ コードの構造'];
   ANALYSIS.forEach((sec,i)=>{const a=anaOf(sec.k);L.push('【'+(i+1)+'. '+sec.n+'】');
     if(a.none){L.push('このコードには無い');return}const rs=a.rows.filter(rowFilled);if(!rs.length){L.push('（未記入）');return}
     rs.forEach(r=>L.push('・'+(r.ln.trim()?r.ln.trim()+'行：':'')+r.c.map(x=>(x||'').trim()).filter(Boolean).join(' ／ ')))});
   L.push('【気づいたこと・わかったこと】',st.anote.trim()||'（未記入）');return L.join('\r\n')}
-function designText(){const t=typeOf(st.type);const L=['■ ゲームの設計','ゲームの種類：'+(t?t.n:'（未選択）')];
+function designText(){const t=typeOf(st.type);const L=['■ ① ゲームの設計','【ゲームの種類】',(t?t.n:'（未選択）'),'【決めるべきこと】'];
   items().forEach(([k,it])=>L.push('・'+it.l+'：'+(val(k)||'（未記入）')));
   const o=othersFilled();L.push('【その他の設定】');if(o.length)o.forEach(x=>L.push('・'+x.n.trim()+'：'+x.v.trim()));else L.push('（なし）');
   L.push('【このゲームはどんなゲーム？】',st.desc.trim()||'（未記入）');return L.join('\r\n')}
-function checkText(){const L=['■ 動かして確かめたこと'];document.querySelectorAll('input[name=chk]').forEach(c=>L.push((c.checked?'[✓] ':'[　] ')+c.value));
+function checkText(){const L=['■ ② 動かして確かめたこと'];document.querySelectorAll('input[name=chk]').forEach(c=>L.push((c.checked?'[✓] ':'[　] ')+c.value));
   L.push('実行した回数：'+st.runs+'回（エラーなく最後まで終わった回数：'+st.okRuns+'回）','【うまくいかなかったこと・直したこと】',st.memo.trim()||'（未記入）','【感想・もっと工夫したいこと】',st.impress.trim()||'（未記入）');return L.join('\r\n')}
-const FQ=[['① ゲームの設計',designText],['② 動かして確かめたこと',checkText],['③ コードの構造',anaText],['Python のコード（ファイルで出す場合は不要）',()=>st.code]];
-function renderFQ(){$('fq').innerHTML=FQ.map(([n,f],i)=>{const t=f()||'';const over=t.length>4000;return `<div class="fqr"><span><b>${esc(n)}</b><small class="${over?'warn':''}">${t.length}字${over?'（4000字をこえています。ファイルで出そう）':''}</small></span><button type="button" data-fq="${i}">コピー</button></div>`}).join('');
-  const fu=(typeof FORMS_URL!=='undefined'&&FORMS_URL)||'';$('openForms').hidden=!fu;if(fu)$('openForms').href=fu}
-$('fq').addEventListener('click',async e=>{const b=e.target.closest('[data-fq]');if(!b)return;const t=FQ[+b.dataset.fq][1]();toast(await copyText(t)?'コピーしました。Forms に貼り付けよう':'コピーできませんでした')});
+const who=()=>st.sg&&st.sc&&st.sn?`${st.sg}年${st.sc}組${st.sn}番`:'（未選択）';
+const fileName=()=>st.sg&&st.sc&&st.sn?`game_${st.sg}-${st.sc}-${String(st.sn).padStart(2,'0')}.txt`:'game.txt';
+function fnameShow(){const e=$('fname');if(e)e.textContent=fileName()}
 
 /* ---------- 起動 ---------- */
+const opt=(n)=>'<option value=""></option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+$('sg').innerHTML=opt(3);$('sc').innerHTML=opt(7);$('sn').innerHTML=opt(45);
 $('gal2').innerHTML=galleryHTML(false);
 loadForm();
 show(Number(store.get('game_tab'))||0);
